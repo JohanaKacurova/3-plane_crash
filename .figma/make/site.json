@@ -1,7 +1,15 @@
 {
-  "description": "A digital event guide for attendees to track live and upcoming sessions, explore event details and downloads, while admins easily manage schedules and media.",
+  "title": "event_guide",
+  "description": "Live event guide: today's sessions, speakers, rooms and every lecture material in one place.",
+  "language": "en",
   "robots": {
     "index": false
+  },
+  "icons": {
+    "icon": "/icons/icon-192.png"
+  },
+  "openGraph": {
+    "image": "/og-image.png"
   },
   "accessibility": {
     "addBypassLinks": false,
