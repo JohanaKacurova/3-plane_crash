@@ -1,0 +1,10 @@
+{
+  "description": "A digital event guide for attendees to track live and upcoming sessions, explore event details and downloads, while admins easily manage schedules and media.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
