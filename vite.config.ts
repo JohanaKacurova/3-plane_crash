@@ -26,6 +26,7 @@ react(),
       figmaReactRefreshBoundaryFallback(),
       figmaMakeKitPlugin({ storiesGlob: '/src/**/*.stories.{ts,tsx,js,jsx}' }),
       figmaLinkedPackageSourcemaps(),
+      supabaseOriginForServiceWorker(),
     ],
     resolve: {
       alias: {
@@ -216,6 +217,51 @@ function figmaSiteConfiguration(config: FigmaSiteConfiguration): Plugin {
           tags,
         }
       },
+    },
+  }
+}
+
+/**
+ * Publishes the Supabase project origin as a tiny JSON file so the service
+ * worker can skip live API and Storage responses. A service worker cannot read
+ * `import.meta.env`, and writing the URL into sw.js would mean rewriting a
+ * static file on every build, so it fetches this instead.
+ */
+function supabaseOriginForServiceWorker(): Plugin {
+  const readUrl = () => {
+    if (process.env.VITE_SUPABASE_URL) return process.env.VITE_SUPABASE_URL
+    try {
+      const envFile = fs.readFileSync(path.resolve(__dirname, '.env'), 'utf8')
+      return /^VITE_SUPABASE_URL\s*=\s*(.+)$/m.exec(envFile)?.[1]?.trim().replace(/^['"]|['"]$/g, '') ?? ''
+    } catch {
+      return ''
+    }
+  }
+
+  const payload = () => {
+    const url = readUrl()
+    if (!url) return '{}'
+    try {
+      return JSON.stringify({ url: new URL(url).origin })
+    } catch {
+      // A malformed value must not break the build; the app reports it itself.
+      return '{}'
+    }
+  }
+
+  return {
+    name: 'supabase-origin-for-service-worker',
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        if (req.url?.split('?')[0] !== '/supabase-origin.json') return next()
+        res.setHeader('Content-Type', 'application/json')
+        res.end(payload())
+      })
+    },
+    generateBundle() {
+      // Always emitted, even when unconfigured, so the service worker's
+      // no-store fetch never resolves to a 404.
+      this.emitFile({ type: 'asset', fileName: 'supabase-origin.json', source: payload() })
     },
   }
 }

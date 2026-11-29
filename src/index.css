@@ -4,5 +4,7 @@
 @import './styles/schedule.css';
 @import './styles/modals.css';
 @import './styles/materials.css';
+@import './styles/admin.css';
 @import './styles/pwa.css';
+@import './styles/clock.css';
 @import './styles/responsive.css';
