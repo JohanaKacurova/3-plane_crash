@@ -3,7 +3,7 @@ import type { AnnouncementTone } from './announcementData'
 import { notifyAnnouncementsChanged } from './announcementData'
 import { fetchIsAdmin } from './authStore'
 import type { MaterialKind } from './materialData'
-import { fileName } from './materialData'
+import { fileName, localMaterialUrl } from './materialData'
 import { fetchSeatCounts } from './personalStore'
 
 /** Everything the admin view can write. Mirrors `supabase/schema.sql`. */
@@ -443,13 +443,22 @@ export const saveMaterial = async (
   }
 }
 
+/**
+ * Only real Storage objects can be removed. Seeded files are served from
+ * `public/materials`, so they are referenced as `/materials/…` or a bare name and
+ * must never be sent to Storage.
+ */
+const storageObjectPath = (path: string) => (path && path.includes('/') && !path.startsWith('/') ? path : null)
+
 export const deleteMaterial = async (material: AdminMaterial): Promise<WriteResult> => {
   try {
     const { error } = await client().from('materials').delete().eq('id', material.id)
     if (error) return { error: describeError(error) }
     // Best effort: a leftover object is harmless, a failed delete is not.
-    if (material.storagePath) await client().storage.from(materialsBucket).remove([material.storagePath])
-    if (material.previewPath) await client().storage.from(materialsBucket).remove([material.previewPath])
+    const objects = [storageObjectPath(material.storagePath), storageObjectPath(material.previewPath)].filter(
+      (path): path is string => path !== null,
+    )
+    if (objects.length > 0) await client().storage.from(materialsBucket).remove(objects)
     return { error: null }
   } catch (error) {
     return { error: error instanceof Error ? error.message : 'The material could not be deleted.' }
@@ -544,6 +553,10 @@ export const deleteAnnouncement = async (id: string): Promise<WriteResult> => {
   }
 }
 
-export const previewUrlFor = (path: string) => storageUrl(path)
+/**
+ * URL for an admin preview. A bare file name means a seeded demo file in
+ * `public/materials`; a path with a slash is a Storage object.
+ */
+export const previewUrlFor = (path: string) => localMaterialUrl(path) ?? storageUrl(path) ?? ''
 
 export const materialFileName = (path: string) => fileName(path)

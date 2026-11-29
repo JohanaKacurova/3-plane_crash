@@ -428,21 +428,19 @@ export function AdminPage({ organizerEmail, onSignOut }: AdminPageProps) {
                 {data.materials.length === 0 && <div className="admin-empty">No materials yet.</div>}
                 {data.materials.map((material) => {
                   const session = sessionsById.get(material.sessionId)
-                  const href = materialActionHref(
-                    'view',
-                    {
-                      id: material.id,
-                      lectureId: material.sessionId,
-                      title: material.title,
-                      description: material.description,
-                      kind: material.kind,
-                      fileUrl: previewUrlFor(material.storagePath) ?? undefined,
-                      previewUrl: previewUrlFor(material.previewPath) ?? undefined,
-                      url: material.externalUrl || undefined,
-                      file: materialFileName(material.storagePath) || undefined,
-                      size: material.sizeLabel || undefined,
-                    },
-                  )
+                  // Files are downloaded now; only link materials open a destination.
+                  const action = material.storagePath ? 'download' : 'view'
+                  const href = materialActionHref(action, {
+                    id: material.id,
+                    lectureId: material.sessionId,
+                    title: material.title,
+                    description: material.description,
+                    kind: material.kind,
+                    fileUrl: previewUrlFor(material.storagePath) ?? undefined,
+                    url: material.externalUrl || undefined,
+                    file: materialFileName(material.storagePath) || undefined,
+                    size: material.sizeLabel || undefined,
+                  })
                   return (
                     <div className="admin-item" key={material.id}>
                       <span className="admin-item-accent" style={{ background: roomColor(data, session?.roomId ?? '') }} />

@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react'
 import { Icon } from '../components/Icon'
-import { MaterialPreviewModal } from '../components/MaterialPreviewModal'
 import { useEventGuide } from '../hooks/useEventGuide'
 import { goTo, showSchedule, useHashQuery } from '../hooks/useHashRoute'
 import { useNow } from '../hooks/useNow'
@@ -11,7 +10,6 @@ import {
   materialActions,
   materialKinds,
   materialKindOrder,
-  runMaterialAction,
   type Material,
   type MaterialAction,
   type MaterialKind,
@@ -26,7 +24,6 @@ export function MaterialsPage() {
   const now = useNow()
   const [kind, setKind] = useState<KindFilter>('all')
   const [room, setRoom] = useState<string>('all')
-  const [preview, setPreview] = useState<Material | null>(null)
 
   const { materials, sessions, venue } = guide
 
@@ -239,7 +236,7 @@ export function MaterialsPage() {
                   <div className="row g-3">
                     {items.map((material) => (
                       <div className="col-md-6" key={material.id}>
-                        <MaterialCard material={material} onPreview={setPreview} />
+                        <MaterialCard material={material} />
                       </div>
                     ))}
                   </div>
@@ -258,7 +255,7 @@ export function MaterialsPage() {
                   <div className="row g-3">
                     {orphaned.map((material) => (
                       <div className="col-md-6" key={material.id}>
-                        <MaterialCard material={material} onPreview={setPreview} />
+                        <MaterialCard material={material} />
                       </div>
                     ))}
                   </div>
@@ -281,19 +278,16 @@ export function MaterialsPage() {
           <span>Times shown in {venue.city} ({venue.timeZone}).</span>
         </div>
       </footer>
-
-      <MaterialPreviewModal material={preview} onClose={() => setPreview(null)} />
     </>
   )
 }
 
 type MaterialCardProps = {
   material: Material
-  onPreview: (material: Material) => void
 }
 
 /** One card per material, with the actions its kind and its data actually allow. */
-function MaterialCard({ material, onPreview }: MaterialCardProps) {
+function MaterialCard({ material }: MaterialCardProps) {
   const kind = materialKinds[material.kind]
   const actions = materialActions(material)
 
@@ -312,7 +306,7 @@ function MaterialCard({ material, onPreview }: MaterialCardProps) {
 
       <div className="material-actions mt-auto">
         {actions.map((action) => (
-          <MaterialActionButton key={action} action={action} material={material} onPreview={onPreview} />
+          <MaterialActionButton key={action} action={action} material={material} />
         ))}
       </div>
     </div>
@@ -322,16 +316,15 @@ function MaterialCard({ material, onPreview }: MaterialCardProps) {
 type MaterialActionButtonProps = {
   action: MaterialAction
   material: Material
-  onPreview: (material: Material) => void
 }
 
 /**
- * A real link when the action leaves the app, a button when it opens the in-app
- * viewer. Downloads are links too, so they survive popup blockers — and they
- * carry `download`, otherwise the browser renders the file instead of saving it
- * (same origin only; other origins use a `?download=` URL, see materialData).
+ * Always a real link: every action now leaves the app, so there is no dead
+ * button left when a file cannot be rendered. Downloads carry `download`,
+ * otherwise the browser opens the file instead of saving it (same origin only;
+ * other origins use a `?download=` URL, see materialData).
  */
-function MaterialActionButton({ action, material, onPreview }: MaterialActionButtonProps) {
+function MaterialActionButton({ action, material }: MaterialActionButtonProps) {
   const display = materialActionDisplay(action, material)
   const href = materialActionHref(action, material)
   const className = `material-btn${display.primary ? ' primary' : ''}`
@@ -342,23 +335,17 @@ function MaterialActionButton({ action, material, onPreview }: MaterialActionBut
     </>
   )
 
-  if (href) {
-    return (
-      <a
-        className={className}
-        href={href}
-        target={target}
-        rel={target ? 'noopener noreferrer' : undefined}
-        download={action === 'download' && !target ? material.file : undefined}
-      >
-        {content}
-      </a>
-    )
-  }
+  if (!href) return null
 
   return (
-    <button className={className} onClick={() => runMaterialAction(action, material, { preview: onPreview })}>
+    <a
+      className={className}
+      href={href}
+      target={target}
+      rel={target ? 'noopener noreferrer' : undefined}
+      download={action === 'download' && !target ? material.file : undefined}
+    >
       {content}
-    </button>
+    </a>
   )
 }

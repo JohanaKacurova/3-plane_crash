@@ -4,7 +4,7 @@ import { isAnnouncementLive } from './announcementData'
 import { demoGuide } from './demoGuide'
 import type { EventGuide, SessionItem } from './eventGuide'
 import type { Material, MaterialKind } from './materialData'
-import { fileName } from './materialData'
+import { fileName, localMaterialUrl } from './materialData'
 import { fetchPersonalState, fetchSeatCounts } from './personalStore'
 
 type EventRow = {
@@ -67,19 +67,22 @@ const emptyGuide = (reason: 'not-configured' | 'empty' | 'error', error?: string
 /** Supabase returns `text` for `date`; parse it as the calendar day it already is. */
 const parseCalendarDay = (value: string | null) => (value ? new Date(`${value}T00:00:00Z`) : null)
 
+/**
+ * A seeded row stores only a bare file name; the file ships in `public/materials`.
+ * Uploaded rows store `eventId/name` and resolve through Storage.
+ */
+const materialUrl = (path: string | null) => localMaterialUrl(path) ?? storageUrl(path) ?? undefined
+
 const mapMaterial = (row: MaterialRow): Material => {
   const file = fileName(row.storage_path ?? undefined)
-  const preview = fileName(row.preview_path ?? undefined)
   return {
     id: row.id,
     lectureId: row.session_id ?? '',
     title: row.title,
     description: row.description,
     kind: row.kind,
-    fileUrl: storageUrl(row.storage_path) ?? undefined,
+    fileUrl: materialUrl(row.storage_path),
     file: file || undefined,
-    previewUrl: storageUrl(row.preview_path) ?? undefined,
-    preview: preview || undefined,
     url: row.external_url ?? undefined,
     size: row.size_label ?? undefined,
   }
