@@ -13,7 +13,7 @@ import { usePersonalActions } from '../hooks/usePersonalActions'
  * A signed-out visitor sees the same buttons: the provider opens the sign-in
  * modal and resumes the tap afterwards.
  */
-export function SessionAction({ session, variant = 'card' }: { session: SessionItem; variant?: 'card' | 'full' }) {
+export function SessionAction({ session, variant = 'card', showMeter = true }: { session: SessionItem; variant?: 'card' | 'full'; showMeter?: boolean }) {
   const { user } = useAuth()
   const { busyId, needsAccount, toggle, enroll, leave } = usePersonalActions()
   const busy = busyId === session.id
@@ -51,7 +51,7 @@ export function SessionAction({ session, variant = 'card' }: { session: SessionI
 
   return (
     <div className={`session-action${variant === 'full' ? ' is-full' : ''}`}>
-      <SeatMeter session={session} />
+      {showMeter && <SeatMeter session={session} />}
       <button
         type="button"
         className={`session-action-btn${saved ? ' active' : ''}${full ? ' full' : ''}`}
@@ -60,7 +60,7 @@ export function SessionAction({ session, variant = 'card' }: { session: SessionI
         aria-busy={busy}
         title={full ? 'Every seat is taken. Leaving a session frees one.' : undefined}
       >
-        <Icon name={saved ? 'check' : full ? 'close' : limited ? 'plus' : 'calendar'} />
+        {!saved && <Icon name={full ? 'close' : limited ? 'plus' : 'calendar'} />}
         {busy ? 'Saving...' : label}
       </button>
     </div>

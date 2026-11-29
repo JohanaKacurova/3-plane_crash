@@ -70,13 +70,18 @@ export function HomePage({ onOrganizer }: HomePageProps) {
   const ahead = useMemo(() => sessions.filter((session) => session.startsAt > now), [sessions, now])
   const comingGroups = useMemo(() => groupByStart(ahead, venue.timeZone).slice(0, 3), [ahead, venue.timeZone])
 
-  const running = sessions.find((session) => isRunning(now, session.startsAt, session.endsAt))
-  const next = sessions.find((session) => session.startsAt > now)
+  const runningSessions = sessions.filter((session) => isRunning(now, session.startsAt, session.endsAt))
+  const nextStart = ahead.length ? Math.min(...ahead.map((session) => session.startsAt.getTime())) : null
+  const latestEnd = sessions.length ? Math.max(...sessions.map((session) => session.endsAt.getTime())) : null
+  const liveSessions = runningSessions.length
+    ? runningSessions
+    : nextStart !== null
+      ? ahead.filter((session) => session.startsAt.getTime() === nextStart)
+      : sessions.filter((session) => session.endsAt.getTime() === latestEnd)
   const countdown = bounds.start ? countdownTo(bounds.start, now) : null
   const visitorZone = visitorTimeZone !== venue.timeZone ? zoneLabel(now, visitorTimeZone) : ''
 
-  const liveTitle = running ? 'Happening now' : phase === 'ended' ? 'Programme finished' : 'Up next'
-  const liveSession = running ?? next ?? sessions[sessions.length - 1]
+  const liveTitle = runningSessions.length ? 'Happening now' : phase === 'ended' ? 'Programme finished' : 'Up next'
 
   const openMine = () => {
     if (!user && needsAccount) {
@@ -154,7 +159,7 @@ export function HomePage({ onOrganizer }: HomePageProps) {
               <div className="live-panel">
                 <div className="d-flex justify-content-between align-items-center mb-3">
                   <span className="live-label">
-                    <span className={`live-dot${running ? '' : ' idle'}`} />
+                    <span className={`live-dot${runningSessions.length ? '' : ' idle'}`} />
                     {liveTitle.toUpperCase()}
                   </span>
                   <span className="live-clock">
@@ -185,19 +190,27 @@ export function HomePage({ onOrganizer }: HomePageProps) {
                   </>
                 )}
 
-                {liveSession && (
-                  <button className="live-card" onClick={() => setDetailId(liveSession.id)}>
-                    <div className="flex-grow-1">
-                      <div className="event-meta">
-                        <b>{timeLabel(liveSession.startsAt, venue.timeZone)}</b>
-                        <span>—</span>
-                        <b>{timeLabel(liveSession.endsAt, venue.timeZone)}</b>
-                      </div>
-                      <h2>{liveSession.title}</h2>
-                      <p>{liveSession.description}</p>
-                      <SavedMarker session={liveSession} />
-                    </div>
-                  </button>
+                {liveSessions.length > 0 && (
+                  <div className="live-card-list">
+                    {liveSessions.map((session) => (
+                      <button
+                        className={`live-card${liveSessions.length > 1 ? ' live-card-compact' : ''}`}
+                        key={session.id}
+                        onClick={() => setDetailId(session.id)}
+                      >
+                        <div className="flex-grow-1">
+                          <div className="event-meta">
+                            <b>{timeLabel(session.startsAt, venue.timeZone)}</b>
+                            <span>—</span>
+                            <b>{timeLabel(session.endsAt, venue.timeZone)}</b>
+                          </div>
+                          <h2>{session.title}</h2>
+                          {liveSessions.length === 1 && <p>{session.description}</p>}
+                          <SavedMarker session={session} />
+                        </div>
+                      </button>
+                    ))}
+                  </div>
                 )}
               </div>
             </div>
@@ -417,11 +430,9 @@ export function HomePage({ onOrganizer }: HomePageProps) {
             © {new Date().getFullYear()} {event.name}. Times shown in {venue.city} ({venue.timeZone}).
           </span>
           {/* Only organisers listed in `public.admin_users` get a door into the editor. */}
-          {isAdmin && (
-            <button className="organizer-btn p-0" onClick={onOrganizer}>
-              <Icon name="user" /> Organizer access
-            </button>
-          )}
+          <span>
+            This portal is available as a downloadable app.
+          </span>
         </div>
       </footer>
 

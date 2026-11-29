@@ -112,6 +112,11 @@ export function AdminPage({ organizerEmail, onSignOut }: AdminPageProps) {
   const [editingMaterial, setEditingMaterial] = useState<AdminMaterial | null>(null)
   const [editingAnnouncement, setEditingAnnouncement] = useState<AdminAnnouncement | null>(null)
 
+  useEffect(() => {
+    if (tab !== 'programme' || !editingSession) return
+    document.getElementById('session-edit-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }, [tab, editingSession?.id])
+
   const load = async () => {
     setLoading(true)
     const result = await fetchAdminData(eventSlug)
@@ -274,13 +279,6 @@ export function AdminPage({ organizerEmail, onSignOut }: AdminPageProps) {
               <p className="mb-0 fw-bold small">{organizerEmail}</p>
             </div>
             <div className="admin-toolbar-actions">
-              <button
-                className="material-btn"
-                onClick={() => void Promise.all([load(), refreshGuide()])}
-                disabled={busy}
-              >
-                <Icon name="arrow" /> Reload
-              </button>
               <button className="material-btn" onClick={onSignOut}>
                 <Icon name="user" /> Sign out
               </button>
@@ -332,20 +330,22 @@ export function AdminPage({ organizerEmail, onSignOut }: AdminPageProps) {
               </div>
 
               {editingSession && (
-                <SessionForm
-                  session={editingSession}
-                  data={data}
-                  busy={busy}
-                  onChange={setEditingSession}
-                  onCancel={() => setEditingSession(null)}
-                  onSave={async () => {
-                    const saved = await run(
-                      () => saveSession(editingSession, data.event.id, data.event.timezone),
-                      editingSession.id ? 'Session updated.' : 'Session added to the programme.',
-                    )
-                    if (saved) setEditingSession(null)
-                  }}
-                />
+                <div id="session-edit-form" style={{ scrollMarginTop: 100 }}>
+                  <SessionForm
+                    session={editingSession}
+                    data={data}
+                    busy={busy}
+                    onChange={setEditingSession}
+                    onCancel={() => setEditingSession(null)}
+                    onSave={async () => {
+                      const saved = await run(
+                        () => saveSession(editingSession, data.event.id, data.event.timezone),
+                        editingSession.id ? 'Session updated.' : 'Session added to the programme.',
+                      )
+                      if (saved) setEditingSession(null)
+                    }}
+                  />
+                </div>
               )}
 
               <div className="admin-list">
