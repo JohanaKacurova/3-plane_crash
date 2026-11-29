@@ -125,42 +125,90 @@
    action inside the card is a sibling instead of a button inside a button. */
 .upcoming-card-body {
   display: block;
+  flex: 1 1 auto;
   width: 100%;
-  padding: 18px 18px 0;
+  padding: 12px 14px 0;
   border: 0;
   color: inherit;
   text-align: left;
   background: transparent;
 }
 .upcoming-card-foot {
-  padding: 14px 18px 16px;
+  display: grid;
+  grid-template-rows: 24px 38px;
+  gap: 6px;
+  width: 100%;
+  margin-top: auto;
+  padding: 0 14px 12px;
+}
+.upcoming-card-capacity {
+  display: flex;
+  align-items: flex-end;
+  min-width: 0;
+}
+.upcoming-card-capacity .seat-meter,
+.upcoming-card-foot .session-action,
+.upcoming-card-foot .session-action-btn {
+  width: 100%;
+}
+.upcoming-card-foot .session-action,
+.upcoming-card-foot .session-action-btn {
+  height: 100%;
 }
 .upcoming-card-foot:empty {
   display: none;
 }
 .timeline-card-body {
-  align-self: center;
-  flex-grow: 1;
+  display: block;
   min-width: 0;
-  padding: 18px 0;
+  width: 100%;
+  max-height: 98px;
+  overflow: hidden;
+  padding: 12px 0 0;
   border: 0;
   color: inherit;
   text-align: left;
   background: transparent;
 }
-/* The base rule grows every `> div` child, which would stretch the action. */
-.timeline-card > .timeline-card-foot {
-  flex-grow: 0;
-  align-self: center;
-  padding-left: 4px;
+.timeline-card-capacity {
+  position: absolute;
+  right: 14px;
+  bottom: 56px;
+  left: 18px;
+  display: flex;
+  align-items: flex-end;
+  min-width: 0;
+  height: 24px;
 }
-.timeline-card > .timeline-card-body {
-  align-self: center;
+.timeline-card-capacity .seat-meter {
+  width: 100%;
+}
+.timeline-card > .timeline-card-foot {
+  position: absolute;
+  right: 14px;
+  bottom: 12px;
+  left: 18px;
+  height: 38px;
+  width: auto;
+  padding: 0;
 }
 .timeline-card-foot:empty {
   display: none;
 }
+.timeline-card-foot .session-action {
+  display: block;
+  height: 100%;
+  width: 100%;
+}
+.timeline-card-foot .session-action-btn {
+  height: 100%;
+  width: 100%;
+}
 .timeline-card-body strong {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   margin-top: 8px;
   font-size: .9rem;
 }

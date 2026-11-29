@@ -41,17 +41,19 @@
     flex: 1 1 0;
     justify-content: center;
   }
-  /* The action belongs under the card content instead of beside it. */
   .timeline-card {
-    flex-wrap: wrap;
-    padding-right: 16px;
+    padding: 0 14px 0 18px;
+  }
+  .timeline-card-capacity {
+    right: 14px;
+    bottom: 56px;
   }
   .timeline-card > .timeline-card-foot {
-    width: 100%;
-    padding: 0 0 18px;
+    right: 14px;
+    bottom: 12px;
   }
   .timeline-card-body {
-    padding: 16px 0 12px;
+    padding: 12px 0 0;
   }
   .modal-actions .session-action,
   .modal-actions > .material-btn {

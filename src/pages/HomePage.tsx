@@ -141,7 +141,7 @@ export function HomePage({ onOrganizer }: HomePageProps) {
               </p>
               <div className="hero-actions">
                 <button className="hero-cta" onClick={showSchedule}>
-                  Explore the programme <Icon name="arrow" />
+                  Explore the programme
                 </button>
                 <button className="hero-cta hero-cta-secondary" onClick={openMine}>
                   <Icon name="calendar" /> My schedule
@@ -197,9 +197,6 @@ export function HomePage({ onOrganizer }: HomePageProps) {
                       <p>{liveSession.description}</p>
                       <SavedMarker session={liveSession} />
                     </div>
-                    <span className="round-arrow">
-                      <Icon name="arrow" />
-                    </span>
                   </button>
                 )}
               </div>
@@ -340,7 +337,7 @@ export function HomePage({ onOrganizer }: HomePageProps) {
                               className="upcoming-card-body"
                               onClick={() => setDetailId(session.id)}
                             >
-                              <div className="d-flex justify-content-between gap-2 mb-4">
+                              <div className="d-flex justify-content-between gap-2 mb-2">
                                 <span className="type-pill">{session.type}</span>
                                 <span className="room-label">
                                   <Icon name="pin" />
@@ -349,11 +346,13 @@ export function HomePage({ onOrganizer }: HomePageProps) {
                               </div>
                               <div className="d-flex align-items-end justify-content-between gap-3">
                                 <h3>{session.title}</h3>
-                                <Icon name="arrow" />
                               </div>
                             </button>
                             <div className="upcoming-card-foot">
-                              <SessionAction session={session} />
+                              <div className="upcoming-card-capacity">
+                                <SeatMeter session={session} />
+                              </div>
+                              <SessionAction session={session} showMeter={false} />
                             </div>
                           </div>
                         </div>
@@ -468,10 +467,12 @@ function SessionTimeline({ groups, now, timeZone, onOpen }: TimelineProps) {
                         {session.type} · {session.room}
                       </small>
                       <strong>{session.title}</strong>
-                      <SeatMeter session={session} compact />
                     </button>
+                    <div className="timeline-card-capacity">
+                      <SeatMeter session={session} />
+                    </div>
                     <div className="timeline-card-foot">
-                      <SessionAction session={session} />
+                      <SessionAction session={session} showMeter={false} />
                     </div>
                   </div>
                 </div>
