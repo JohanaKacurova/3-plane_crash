@@ -28,6 +28,9 @@ nakonfigurovaný.
    Skript je idempotentný – vytvorí tabuľky, indexy, triggery, RLS politiky,
    storage bucket `materials` a nasype ukážkový program (rovnaký ako `demoGuide.ts`).
    Dá sa spustiť opakovane.
+   Ak projekt vznikal skôr, stačí takto raz doplniť novšie časti (napr. § 13
+   s tabuľkou `announcements`); aplikácia v záložke **Announcement** ponúkne
+   presne ten SQL na skopírovanie.
 3. V **Authentication → Users** vytvor organizátorský účet (email + heslo).
    V **Authentication → Sign In / Providers** vypni *Allow new users to sign up* –
    admin rozhranie je len pre vopred vytvorené účty.
@@ -118,12 +121,12 @@ public/
 src/
   main.tsx                 vstupný bod, prepínanie route, registrácia SW
   pages/                   HomePage, MaterialsPage, AdminPage
-  components/              SiteHeader, Icon, OrganizerModal, InstallPrompt, MaterialPreviewModal, VenueClock
-  data/                    schedule.ts, eventGuide.ts, demoGuide.ts, eventStore.ts, adminStore.ts, materialData.ts
-  hooks/                   useEventGuide, useAuth, useHashRoute, useInstallPrompt, useNow
+  components/              SiteHeader, Icon, OrganizerModal, InstallPrompt, MaterialPreviewModal, VenueClock, AnnouncementToast
+  data/                    schedule.ts, eventGuide.ts, demoGuide.ts, eventStore.ts, adminStore.ts, materialData.ts, announcementData.ts
+  hooks/                   useEventGuide, useAuth, useHashRoute, useInstallPrompt, useNow, useAnnouncement
   lib/                     supabase.ts (klient + isSupabaseConfigured)
   pwa/                     registerServiceWorker
-  styles/                  rozdelené CSS (base, header, hero, schedule, modals, materials, admin, pwa, clock, responsive)
+  styles/                  rozdelené CSS (base, header, hero, schedule, modals, materials, admin, announcement, pwa, clock, responsive)
 ```
 
 ## Dáta
@@ -134,6 +137,8 @@ src/
 - `src/data/eventStore.ts` – jediné čítanie dát (Supabase + fallback na demo).
 - `src/data/adminStore.ts` – všetky zápisy, prevod `datetime-local` na čas v pásme
   podujatia a nahrávanie súborov do Storage.
+- `src/data/announcementData.ts` – typy oznamov, časovanie (10 s zobrazenie, 20 s
+  obnovovanie), krátky SQL na doplnenie chýbajúcej tabuľky.
 - `src/data/materialData.ts` – materiály + mapa typov (`materialKinds`) a akcií
   (`materialActions`). Tlačidlá na stránke materiálov sa generujú z typu materiálu,
   takže pridanie nového typu či materiálu nevyžaduje zásah do JSX.
@@ -147,6 +152,7 @@ src/
 | `session_types` | typy blokov programu (Keynote, Workshop…) farba + ikona |
 | `sessions` | bloky programu: začiatok/koniec, miestnosť, typ, rečník, paralelný blok |
 | `materials` | prílohy ku konkrétnemu bloku programu (`session_id`) |
+| `announcements` | oznamy organizátora pre návštevníkov (text, `tone`, `expires_at`, `is_published`) |
 
 Všetky časy sú v databáze `timestamptz`; `events.timezone` (IANA názov, napr.
 `Europe/Bratislava`) určuje, v akom pásme sa majú zobrazovať a v akom pásme
@@ -154,16 +160,32 @@ zadávať. Zmena pásma podujatia preto prepočíta celý program.
 
 ### Organizátorský pohľad
 
-`#/admin` má rovnakú hlavičku, hero a typografiu ako zvyšok webu a tri záložky:
+`#/admin` má rovnakú hlavičku, hero a typografiu ako zvyšok webu a štyri záložky:
 
 - **Programme** – pridanie/úprava/mazanie blokov programu vrátane času a miestnosti,
 - **Materials** – pridanie/úprava/mazanie materiálov vrátane nahratia súboru,
+- **Announcement** – oznam pre návštevníkov (zobrazí sa na 10 sekúnd na hornej
+  časti každej stránky, dá sa aj predčasne zavrieť),
 - **Event & rooms** – údaje podujatia, miestnosti a typy blokov.
 
 Nové podujatie v programe sa zoradí podľa `starts_at`, takže sa samo zaradí na
 správne miesto harmonogramu. Každá akcia má viditeľnú spätnú väzbu (ukladám /
 uložené / chyba s vysvetlením). Po úspešnom uložení sa obnoví aj spoločný
 návštevnícky program, takže nový blok či materiál je vidieť bez reloadu.
+
+#### Oznamy pre návštevníkov
+
+Záložka **Announcement** publikuje krátky oznam (napr. „Prednáška sa presúva do
+miestnosti B“). Návštevníci ho vidia ako pruh na hornej časti každej stránky
+(`AnnouncementToast`) na 10 sekúnd; dajú sa aj zavrieť krížikom. Živý je
+**najnovší publikovaný oznam**, ktorý ešte nevypršal (`expires_at`). Čítanie
+obstaráva `fetchLiveAnnouncement()` v `src/data/eventStore.ts` a obnovuje sa
+každých 20 sekúnd, takže oznam sa objaví aj bez reloadu stránky.
+
+Oznamy vyžadujú tabuľku `announcements` (§ 13 v `schema.sql`). Ak projekt
+vznikol skôr, `#/admin` v záložke Announcement zobrazí jednorazovú kartu
+s SQL na skopírovanie a odkazom do SQL Editora – stačí ho vložiť a spustiť.
+Zvyšok aplikácie funguje aj bez tejto tabuľky.
 
 ### Živý stav programu
 
@@ -180,6 +202,18 @@ dňom a reálnym časom. Začiatok a koniec programu sa odvodzujú z dát
 
 Stav sa prepočítava každú sekundu, takže odpočet je presný a panel sa sám prepne
 na `HAPPENING NOW` v momente otvorenia.
+
+Sekcia programu má dve úrovne detailu, prepínané tlačidlom **See whole schedule**
+/ **Hide whole schedule**:
+
+- **Kondenzovaný pohľad** (predvolený) – „Earlier today“ so skončenými blokmi a
+  „Coming up next“ s najbližšími tromi časovými skupinami. Blok, ktorý práve
+  beží, tu zámerne chýba, pretože ho už zobrazuje hero panel.
+- **Celý program** – kompletná časová os všetkých blokov (aj skončených)
+  s vyznačeným aktuálnym blokom a s detailom po kliknutí.
+
+Po skončení dňa sa „Coming up next“ skryje a namiesto neho sa zobrazí výzva
+„That is a wrap“ s odkazom na celý program.
 
 #### Čas miesta konania
 

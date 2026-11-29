@@ -7,4 +7,6 @@
 @import './styles/admin.css';
 @import './styles/pwa.css';
 @import './styles/clock.css';
+@import './styles/announcement.css';
+@import './styles/personal.css';
 @import './styles/responsive.css';
