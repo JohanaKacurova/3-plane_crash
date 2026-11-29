@@ -48,6 +48,13 @@ export function SiteHeader({
           >
             Materials
           </button>
+          <button
+            className={`nav-link-btn${route === 'assistant' ? ' active' : ''}`}
+            onClick={() => goTo('assistant')}
+            aria-current={route === 'assistant' ? 'page' : undefined}
+          >
+            AI planner
+          </button>
 
           {isAdmin && (
             <button

@@ -8,6 +8,7 @@ import { InstallPrompt } from './components/InstallPrompt'
 import { VenueClock } from './components/VenueClock'
 import { OrganizerModal } from './components/OrganizerModal'
 import { AdminPage } from './pages/AdminPage'
+import { AssistantPage } from './pages/AssistantPage'
 import { HomePage } from './pages/HomePage'
 import { MaterialsPage } from './pages/MaterialsPage'
 import { AuthProvider, useAuth } from './hooks/useAuth'
@@ -54,6 +55,7 @@ function App() {
 
       <main>
         {route === 'materials' && <MaterialsPage />}
+        {route === 'assistant' && <AssistantPage />}
         {route === 'admin' &&
           (user ? (
             <AdminPage organizerEmail={user.email ?? null} onSignOut={() => void exitSession()} />

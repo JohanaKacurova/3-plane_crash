@@ -16,6 +16,8 @@ export type IconName =
   | 'clock'
   | 'bell'
   | 'check'
+  | 'sparkle'
+  | 'send'
 
 export function Icon({ name }: { name: IconName }) {
   const paths = {
@@ -36,6 +38,8 @@ export function Icon({ name }: { name: IconName }) {
     clock: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5.5l3.5 2" /></>,
     bell: <><path d="M18 9a6 6 0 1 0-12 0c0 5-2 6-2 6h16s-2-1-2-6Z" /><path d="M10.5 19.5a2 2 0 0 0 3 0" /></>,
     check: <path d="m5 13 4.5 4.5L19 7" />,
+    sparkle: <><path d="M12 3.5 13.8 8.2 18.5 10 13.8 11.8 12 16.5 10.2 11.8 5.5 10 10.2 8.2 12 3.5Z" /><path d="M18 15.5l.7 1.9 1.8.6-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.6.7-1.9Z" /></>,
+    send: <><path d="M21 3 10.4 13.6" /><path d="M21 3l-6.6 18-4-8-8-4L21 3Z" /></>,
   }
   return <svg className="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{paths[name]}</svg>
 }

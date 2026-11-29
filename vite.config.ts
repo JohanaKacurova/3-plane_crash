@@ -41,6 +41,20 @@ react(),
       watch: {
         ignored: ['**/.figma/**'],
       },
+      /*
+        Calls the n8n workflow through this dev server, so the browser talks to
+        the same origin: no CORS preflight for the Authorization header, and the
+        webhook URLs need no host at all. Only `vite dev` proxies; a production
+        build must point the URLs at n8n directly.
+      */
+      proxy: {
+        '/n8n': {
+          target: 'https://danielakoterbova.app.n8n.cloud',
+          changeOrigin: true,
+          secure: true,
+          rewrite: (path) => path.replace(/^\/n8n/, ''),
+        },
+      },
     },
     preview: {
       host: process.env.FIGMA_DEV_SERVER_HOST || '0.0.0.0',

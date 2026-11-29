@@ -5,7 +5,8 @@ Stack zostáva nezmenený: React + TypeScript + Vite + Bootstrap + Supabase.
 
 Aplikácia má dva pohľady v rovnakom rozložení:
 
-- **návštevník** – `#/` (program) a `#/materials` (materiály),
+- **návštevník** – `#/` (program), `#/materials` (materiály) a `#/assistant`
+  (AI asistent na plánovanie programu),
 - **organizátor** – `#/admin`, sprístupnený cez tlačidlo *Organizer* v hlavičke.
   Odhlásenie vždy vráti na návštevnícku domovskú stránku `#/`.
 
@@ -120,13 +121,13 @@ public/
     links/                 landing stránky pre materiály typu "Link"
 src/
   main.tsx                 vstupný bod, prepínanie route, registrácia SW
-  pages/                   HomePage, MaterialsPage, AdminPage
+  pages/                   HomePage, MaterialsPage, AdminPage, AssistantPage
   components/              SiteHeader, Icon, OrganizerModal, InstallPrompt, MaterialPreviewModal, VenueClock, AnnouncementToast
   data/                    schedule.ts, eventGuide.ts, demoGuide.ts, eventStore.ts, adminStore.ts, materialData.ts, announcementData.ts
   hooks/                   useEventGuide, useAuth, useHashRoute, useInstallPrompt, useNow, useAnnouncement
-  lib/                     supabase.ts (klient + isSupabaseConfigured)
+  lib/                     supabase.ts (klient + isSupabaseConfigured), n8nChat.ts (AI asistent programu)
   pwa/                     registerServiceWorker
-  styles/                  rozdelené CSS (base, header, hero, schedule, modals, materials, admin, announcement, pwa, clock, responsive)
+  styles/                  rozdelené CSS (base, header, hero, schedule, modals, materials, admin, announcement, pwa, clock, assistant, responsive)
 ```
 
 ## Dáta
@@ -142,6 +143,147 @@ src/
 - `src/data/materialData.ts` – materiály + mapa typov (`materialKinds`) a akcií
   (`materialActions`). Tlačidlá na stránke materiálov sa generujú z typu materiálu,
   takže pridanie nového typu či materiálu nevyžaduje zásah do JSX.
+- `src/lib/n8nChat.ts` – komunikačná vrstva pre AI asistenta na plánovanie
+  programu (jeden n8n webhook na chat aj potvrdenie). Viď nižšie.
+
+### AI asistent programu (n8n)
+
+Jeden n8n webhook robí oboje – odpovedá na správy aj prijíma *Approve* /
+*Reject*. Do `.env` preto patria dve premenné s **rovnakou** relatívnou URL:
+
+```
+VITE_N8N_CHAT_WEBHOOK_URL=/n8n/webhook-test/event-assistant/chat
+VITE_N8N_CONFIRM_WEBHOOK_URL=/n8n/webhook-test/event-assistant/chat
+```
+
+URL sú len v `.env`, nikde v kóde. Prefix `webhook-test` sa neskôr mení na
+`webhook` a mení sa iba tam. Relatívnu cestu `/n8n` proxuje Vite dev server
+(`server.proxy` vo `vite.config.ts`) na `https://danielakoterbova.app.n8n.cloud`
+s `changeOrigin: true` a rewrite, ktorý `/n8n` odreže – bez toho by prehliadač
+narazil na CORS. Po každej zmene `.env` alebo `vite.config.ts` treba reštartovať
+`npm run dev`.
+
+Ak chýba čo i len jedna premenná, `n8nChatConfigured` je `false`, v chate sa
+zobrazí *Assistant is not connected yet* a vstup je zamknutý – nič sa neposiela.
+To isté platí v demo režime – bez riadku v `events` nie je `event_id`, takže
+stránka sa vykreslí, ale nekomunikuje.
+
+**Prehliadač neposiela žiadne dáta o programe.** Workflow si program, obsadenosť
+aj rozvrh návštevníka prečíta sám zo Supabase – s tokenom návštevníka, takže
+platí RLS. Frontend pošle len správu, ID konverzácie a ID eventu.
+
+`POST VITE_N8N_CHAT_WEBHOOK_URL` (`src/lib/n8nChat.ts`) s hlavičkami
+`Content-Type: application/json` a `Authorization: Bearer <supabase token>`:
+
+```jsonc
+{
+  "message": "Naplánuj mi popoludnie",
+  "conversation_id": "chat-…",   // drží sa v localStorage, "New chat" ho zmení
+  "event_id": "…"                // public.events.id
+}
+```
+
+Token sa pred **každou** požiadavkou čítá znova z `supabase.auth.getSession()`,
+aby nezostal visieť expirovaný. Bez tokenu sa neposiela nič a chat ponúkne
+prihlásenie; rovnako sa správa odpoveď `401`. Timeout je 60 s.
+
+Odpoveď (`200`):
+
+```jsonc
+{
+  "reply": "Popoludnie máš voľné – navrhujem tieto dve sessions.",
+  "proposals": [
+    {
+      "id": "8f2c…",                     // ID riadku v public.agent_proposals
+      "group_key": "",                   // "" = samostatný; rovnaký kľúč = alternatívy
+      "label": "Approve AI and design schedule",
+      "summary": "Pridá päť sessions do rozvrhu.",
+      "actions": [
+        { "type": "enroll", "session_id": "…", "allow_overlap": false }
+      ],
+      "items": [
+        {
+          "type": "enroll",              // enroll | add | unenroll | remove
+          "session_id": "…",
+          "title": "AI that works for everyone",
+          "speaker": "Name · Company",
+          "room": "Congress Hall",
+          "session_type": "Talk",
+          "local_start": "11:00",        // čas na hodinách podujatia
+          "local_end": "12:00",
+          "starts_at": "…",              // ISO UTC, len na meranie medzier
+          "ends_at": "…",
+          "needs_seat": true
+        }
+      ]
+    }
+  ]
+}
+```
+
+`reply` je čistý text (bez markdownu, vykresľuje sa ako text bubliny)
+a `proposals` môže byť prázdne pole – keď sa asistent iba na niečo pýta,
+zobrazí sa len `reply`. `parseChatReply()` navyše zvládne obyčajný string aj
+vnorené `json` / `data` / `body` / `result` či jednoprvkový zoznam položiek,
+takže nesprávne nastavený výstupný node chat nerozbije.
+
+`items` je už **zoradené podľa času** a karta vykresľuje práve jeho; `actions`
+je len informatívne (rovnaká zostava v skratke). Návrh bez `id` alebo `label`
+sa zahodí.
+
+#### Potvrdenie: `POST VITE_N8N_CONFIRM_WEBHOOK_URL`
+
+Frontend **nezapisuje sám** – ani po odpovedi asistenta. Každý návrh má kartu
+s tlačidlami *Approve* / *Reject*, a až *Approve* zavolá ten istý webhook
+(rovnaké hlavičky, timeout 30 s):
+
+```jsonc
+{ "proposal_id": "8f2c…", "decision": "approve" }   // alebo "reject"
+```
+
+Odpovede, ktoré UI mapuje:
+
+| Odpoveď | Význam v UI |
+| --- | --- |
+| `200 { "ok": true, "status": "applied", "results": [{ "type": "enroll", "session_id": "…", "title": "…", "ok": true }] }` | *Added to your schedule ✓*, zoznam sessions s ✓/✗ a `refresh()` programu |
+| `200 { "ok": true, "status": "rejected" }` | *Rejected*, nič sa nezmenilo |
+| `{ "ok": false, "status": "failed" \| "expired" \| "superseded" \| "not_found", "message": "…" }` | *Not applied* + `message` + tlačidlo *Ask again* |
+| `401` | prihlásenie (token expiroval), karta zostane `pending` |
+| sieťová chyba / timeout | *The assistant did not answer, try again.* |
+
+Workflow (`apply_agent_proposal`) zapisuje transakčne a sám kontroluje kapacitu
+aj kolízie – hlášky typu „X overlaps with Y already in your schedule.“ stačí
+vrátiť v `message` a UI ich zobrazí. Keď je jedna alternatíva schválená, ostatné
+s rovnakým `group_key` sa v chate označia ako *Not selected* a ich tlačidlá sa
+uzamknú. Návrh expiruje po 2 hodinách (`expired`).
+
+Ak návštevník napíše v chate „áno“, nič sa nezapíše – potvrdenie ide výhradne
+cez tlačidlo *Approve*.
+
+#### Stránka `#/assistant`
+
+Samostatná chat stránka (`src/pages/AssistantPage.tsx`, štýly
+`src/styles/assistant.css`) je dostupná z hlavičky (*AI planner*) aj tlačidlom
+**Plan with AI** v pohľade *Whole schedule*. Ponúka štartovacie zadania,
+indikátor čakania a karty návrhov s *Approve* / *Reject*. Po schválení sa
+program obnoví cez `useEventGuide().refresh()`, takže obsadenosť a značky
+„uložené“ sedia všade. Neprihlásenému návštevníkovi sa otvorí existujúci
+prihlasovací formulár. Bežné tlačidlá v programe naďalej používajú priamo
+dátovú vrstvu (`togglePersonalSchedule`, `enrollAndAddToSchedule`).
+
+Karta návrhu je časová os, nie text:
+
+- hlavička = `label` + `summary`,
+- riadok = `local_start–local_end` | tučný `title` s `room · speaker ·
+  session_type` | odznak *Seat reserved* (`needs_seat: true`), *Open – no seat
+  needed* (`false`) alebo červené *Remove* (`remove` / `unenroll`),
+- medzera ≥ 30 minút medzi dvoma blokmi sa vykreslí ako svetlý riadok
+  *Free time* (napr. obed) – len na čítanie, nič neznamená,
+- návrhy s rovnakým neprázdnym `group_key` sú alternatívy: stoja vedľa seba
+  ako *Option 1* / *Option 2*, schváliť sa dá len jedna a ostatné sa po
+  schválení označia *Not selected*,
+- karta zostáva v histórii aj so svojím konečným stavom. Na mobile sa časová
+  os poskladá na seba a tlačidlá sú cez celú šírku.
 
 ### Dátový model
 

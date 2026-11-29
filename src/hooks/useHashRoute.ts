@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useState } from 'react'
 
-export type Route = 'home' | 'materials' | 'admin'
+export type Route = 'home' | 'materials' | 'admin' | 'assistant'
 
 /** Hash routing only: it works on any static host without rewrite rules. */
 const routeFromHash = (hash: string): Route => {
   const path = hash.replace(/^#\/?/, '').split(/[?/]/)[0].toLowerCase()
   if (path === 'materials') return 'materials'
   if (path === 'admin') return 'admin'
+  if (path === 'assistant') return 'assistant'
   return 'home'
 }
 

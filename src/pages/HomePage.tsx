@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Icon } from '../components/Icon'
 import { SavedMarker, SeatMeter, SessionAction } from '../components/SessionAction'
 import { scheduleBounds, useEventGuide } from '../hooks/useEventGuide'
-import { goTo, showSchedule } from '../hooks/useHashRoute'
+import { goTo, showSchedule, useHashQuery } from '../hooks/useHashRoute'
 import { useNow } from '../hooks/useNow'
 import { useAuth } from '../hooks/useAuth'
 import { usePersonalActions } from '../hooks/usePersonalActions'
@@ -42,9 +42,10 @@ const groupByStart = (sessions: SessionItem[], timeZone: string) => {
 
 export function HomePage({ onOrganizer }: HomePageProps) {
   const { guide } = useEventGuide()
-  const { user } = useAuth()
+  const { user, isAdmin } = useAuth()
   const { openAuth, needsAccount } = usePersonalActions()
   const now = useNow()
+  const query = useHashQuery()
   const [detailId, setDetailId] = useState<string | null>(null)
   const [wholeSchedule, setWholeSchedule] = useState(false)
   const [view, setView] = useState<View>('all')
@@ -87,6 +88,25 @@ export function HomePage({ onOrganizer }: HomePageProps) {
     window.requestAnimationFrame(() => {
       document.getElementById('schedule')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
     })
+  }
+
+  /*
+    The assistant links back with `#/?view=mine`, so a shared URL opens the same
+    tab; the buttons keep working because they set the view directly as before.
+  */
+  const queryView = query.get('view')
+  useEffect(() => {
+    if (queryView !== 'mine') return
+    setView('mine')
+    window.requestAnimationFrame(() => {
+      document.getElementById('schedule')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    })
+  }, [queryView])
+
+  /* Switching tabs by hand clears `?view=`, so the address keeps matching the tab. */
+  const selectView = (next: View) => {
+    setView(next)
+    if (queryView) goTo('home')
   }
 
   return (
@@ -202,7 +222,7 @@ export function HomePage({ onOrganizer }: HomePageProps) {
                   role="tab"
                   aria-selected={view === 'all'}
                   className={`view-toggle-btn${view === 'all' ? ' active' : ''}`}
-                  onClick={() => setView('all')}
+                  onClick={() => selectView('all')}
                 >
                   Full programme
                 </button>
@@ -238,7 +258,7 @@ export function HomePage({ onOrganizer }: HomePageProps) {
                 now={now}
                 timeZone={venue.timeZone}
                 onOpen={setDetailId}
-                onBrowse={() => setView('all')}
+                onBrowse={() => selectView('all')}
                 onSignIn={() => openAuth('signIn')}
                 signedIn={Boolean(user) || !needsAccount}
                 canSignIn={needsAccount}
@@ -247,9 +267,14 @@ export function HomePage({ onOrganizer }: HomePageProps) {
               <>
                 <div className="upcoming-head">
                   <h2 className="upcoming-title">The programme</h2>
-                  <span className="past-count">
-                    {sessions.length} {sessions.length === 1 ? 'session' : 'sessions'} in total
-                  </span>
+                  <div className="upcoming-actions">
+                    <span className="past-count">
+                      {sessions.length} {sessions.length === 1 ? 'session' : 'sessions'} in total
+                    </span>
+                    <button className="assistant-cta" onClick={() => goTo('assistant')}>
+                      <Icon name="sparkle" /> Plan with AI
+                    </button>
+                  </div>
                 </div>
                 <SessionTimeline groups={allGroups} now={now} timeZone={venue.timeZone} onOpen={setDetailId} />
               </>
@@ -392,9 +417,12 @@ export function HomePage({ onOrganizer }: HomePageProps) {
           <span>
             © {new Date().getFullYear()} {event.name}. Times shown in {venue.city} ({venue.timeZone}).
           </span>
-          <button className="organizer-btn p-0" onClick={onOrganizer}>
-            <Icon name="user" /> Organizer access
-          </button>
+          {/* Only organisers listed in `public.admin_users` get a door into the editor. */}
+          {isAdmin && (
+            <button className="organizer-btn p-0" onClick={onOrganizer}>
+              <Icon name="user" /> Organizer access
+            </button>
+          )}
         </div>
       </footer>
 
