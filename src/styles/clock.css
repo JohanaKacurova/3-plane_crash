@@ -1,0 +1,64 @@
+.venue-clock {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 1040;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 14px 9px 10px;
+  border: 1px solid rgba(0,0,0,.07);
+  border-radius: 16px;
+  background: rgba(255,255,255,.92);
+  box-shadow: 0 12px 30px rgba(0,0,0,.13);
+  backdrop-filter: blur(14px);
+  /* Purely informational: it must never block the content underneath. */
+  pointer-events: none;
+}
+/* Lift the clock above the install banner while that banner is on screen. */
+.install-prompt ~ .venue-clock {
+  bottom: 92px;
+}
+.venue-clock-icon {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  color: var(--magenta);
+  background: rgba(226,0,116,.1);
+}
+.venue-clock-icon .icon {
+  width: .95rem;
+  height: .95rem;
+}
+.venue-clock-rows {
+  display: grid;
+  gap: 2px;
+  line-height: 1.15;
+}
+.venue-clock-row {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.venue-clock-row b {
+  font-size: .82rem;
+  font-weight: 800;
+  letter-spacing: -.02em;
+  font-variant-numeric: tabular-nums;
+}
+.venue-clock-row small {
+  font-size: .6rem;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: #8b8b90;
+}
+.venue-clock-row.is-visitor b {
+  color: #6f6f75;
+}
+.venue-clock-row.is-visitor small {
+  color: #a4a4a9;
+}

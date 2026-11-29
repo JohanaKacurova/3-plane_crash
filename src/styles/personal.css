@@ -1,0 +1,434 @@
+/* Visitor accounts, the personal schedule and the seat counter.
+   Same vocabulary as the rest of the app: pill buttons, 1px #e7e7e9 borders,
+   --magenta for anything the visitor can act on. */
+
+/* ---------- header account control ---------- */
+.header-account-btn,
+.header-account-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 230px;
+  padding: 8px 14px;
+  border: 1px solid #e7e7e9;
+  border-radius: 99px;
+  color: #66666c;
+  background: white;
+  font-size: .75rem;
+  font-weight: 800;
+  white-space: nowrap;
+  transition: .2s;
+}
+.header-account-btn:hover,
+.header-account-chip:hover {
+  border-color: rgba(226,0,116,.35);
+  color: var(--magenta);
+}
+.header-account-chip {
+  border-color: rgba(226,0,116,.2);
+  background: rgba(226,0,116,.05);
+  color: #c80067;
+}
+.header-account-btn .icon,
+.header-account-chip .icon {
+  width: 14px;
+  height: 14px;
+}
+.account-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 700;
+  font-size: .72rem;
+}
+/* The trailing cross only means "sign out", so it stays quiet until hovered. */
+.header-account-chip .icon:last-child {
+  opacity: .45;
+  width: 12px;
+  height: 12px;
+}
+.header-account-chip:hover .icon:last-child {
+  opacity: 1;
+}
+
+/* ---------- hero: saved-session badge ---------- */
+.hero-cta-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 99px;
+  color: var(--magenta);
+  background: white;
+  font-size: .66rem;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- view toggle: full programme / my schedule ---------- */
+.schedule-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.view-toggle {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid #e7e7e9;
+  border-radius: 99px;
+  background: white;
+}
+.view-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 99px;
+  color: #77777c;
+  background: transparent;
+  font-size: .75rem;
+  font-weight: 800;
+  white-space: nowrap;
+  transition: .2s;
+}
+.view-toggle-btn:hover {
+  color: var(--ink);
+  background: #f4f4f5;
+}
+.view-toggle-btn.active {
+  color: white;
+  background: var(--magenta);
+}
+.view-toggle-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 99px;
+  color: #c80067;
+  background: rgba(226,0,116,.12);
+  font-size: .6rem;
+  font-weight: 900;
+}
+.view-toggle-btn.active .view-toggle-count {
+  color: var(--magenta);
+  background: white;
+}
+
+/* ---------- cards that now hold an action ---------- */
+/* The card is the shell; the body is the button that opens the session, so the
+   action inside the card is a sibling instead of a button inside a button. */
+.upcoming-card-body {
+  display: block;
+  width: 100%;
+  padding: 18px 18px 0;
+  border: 0;
+  color: inherit;
+  text-align: left;
+  background: transparent;
+}
+.upcoming-card-foot {
+  padding: 14px 18px 16px;
+}
+.upcoming-card-foot:empty {
+  display: none;
+}
+.timeline-card-body {
+  align-self: center;
+  flex-grow: 1;
+  min-width: 0;
+  padding: 18px 0;
+  border: 0;
+  color: inherit;
+  text-align: left;
+  background: transparent;
+}
+/* The base rule grows every `> div` child, which would stretch the action. */
+.timeline-card > .timeline-card-foot {
+  flex-grow: 0;
+  align-self: center;
+  padding-left: 4px;
+}
+.timeline-card > .timeline-card-body {
+  align-self: center;
+}
+.timeline-card-foot:empty {
+  display: none;
+}
+.timeline-card-body strong {
+  margin-top: 8px;
+  font-size: .9rem;
+}
+
+/* ---------- the shared action: seat meter + one button ---------- */
+.session-action {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.session-action.is-full {
+  flex-direction: column;
+  align-items: stretch;
+}
+.session-action-btn {
+  display: inline-flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 10px 14px;
+  border: 1px solid rgba(226,0,116,.22);
+  border-radius: 99px;
+  color: #c80067;
+  background: white;
+  font-size: .72rem;
+  font-weight: 800;
+  white-space: nowrap;
+  transition: .2s;
+}
+.session-action-btn:hover:not(:disabled) {
+  border-color: var(--magenta);
+  color: white;
+  background: var(--magenta);
+}
+.session-action-btn.active {
+  border-color: #e2e2e5;
+  color: #66666c;
+  background: #f7f7f8;
+}
+.session-action-btn.active:hover:not(:disabled) {
+  border-color: #d92b4b;
+  color: white;
+  background: #d92b4b;
+}
+.session-action-btn.full,
+.session-action-btn:disabled {
+  cursor: not-allowed;
+  border-color: #e7e7e9;
+  color: #a2a2a8;
+  background: #f4f4f5;
+}
+.session-action-btn.full {
+  color: #8c1d2f;
+  border-color: rgba(217,43,75,.2);
+  background: #fdecef;
+}
+.session-action-btn .icon {
+  width: 13px;
+  height: 13px;
+}
+.seat-meter {
+  display: grid;
+  gap: 5px;
+  flex: 1 1 100%;
+  min-width: 0;
+}
+.seat-meter-bar {
+  display: block;
+  height: 5px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: #eeeef0;
+}
+.seat-meter-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: var(--magenta);
+  transition: width .3s ease;
+}
+.seat-meter.is-full .seat-meter-bar > span {
+  background: #d92b4b;
+}
+.seat-meter-text {
+  color: #888;
+  font-size: .64rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.seat-meter-text b {
+  color: var(--ink);
+  font-weight: 800;
+}
+.seat-meter.is-full .seat-meter-text b {
+  color: #b3122f;
+}
+.seat-meter.compact {
+  margin-top: 7px;
+  gap: 4px;
+}
+.seat-meter.compact .seat-meter-text {
+  font-size: .6rem;
+}
+/* Inside the detail box the meter belongs to the label above it, not the card. */
+.detail-box .seat-meter {
+  margin-top: 10px;
+}
+
+/* ---------- "already saved" marker ---------- */
+.saved-marker {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 8px;
+  padding: 4px 9px;
+  border-radius: 99px;
+  color: #0f6b4f;
+  background: #e8f7f1;
+  font-size: .6rem;
+  font-weight: 800;
+  letter-spacing: .02em;
+}
+.saved-marker .icon {
+  width: 11px;
+  height: 11px;
+}
+
+/* ---------- session modal additions ---------- */
+.modal-saved {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  padding: 6px 12px;
+  border-radius: 99px;
+  color: white;
+  background: rgba(255,255,255,.16);
+  font-size: .66rem;
+  font-weight: 800;
+}
+.modal-saved .icon {
+  width: 12px;
+  height: 12px;
+}
+.modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding-top: 20px;
+  border-top: 1px solid #eee;
+}
+.modal-actions .session-action {
+  flex: 1 1 250px;
+}
+.modal-actions > .material-btn {
+  flex: 0 0 auto;
+  padding: 10px 18px;
+}
+.schedule-footnote {
+  margin: 4px 0 0;
+  color: #999;
+  font-size: .72rem;
+  line-height: 1.6;
+}
+
+.past-row .saved-marker,
+.live-card .saved-marker {
+  margin-top: 0;
+  color: #0f6b4f;
+  font-size: .6rem;
+}
+
+/* ---------- visitor sign-in modal ---------- */
+.login-hint {
+  display: block;
+  margin-top: 6px;
+  color: #a2a2a8;
+  font-size: .66rem;
+}
+.login-notice {
+  margin: 14px 0 0;
+  padding: 10px 12px;
+  border-radius: 11px;
+  color: #0f6b4f;
+  background: #e8f7f1;
+  font-size: .72rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.login-switch {
+  margin: 16px 0 0;
+  color: #888;
+  font-size: .74rem;
+  text-align: center;
+}
+.login-switch button {
+  padding: 0;
+  border: 0;
+  color: var(--magenta);
+  background: transparent;
+  font-size: inherit;
+  font-weight: 800;
+}
+.login-switch button:hover {
+  text-decoration: underline;
+}
+
+/* ---------- write errors ---------- */
+/* Sits above the venue clock and below the modals, so it never hides a form. */
+.personal-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  z-index: 1080;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: min(520px,calc(100% - 32px));
+  padding: 13px 13px 13px 15px;
+  border: 1px solid rgba(217,43,75,.28);
+  border-radius: 16px;
+  color: #8c1d2f;
+  background: #fdecef;
+  font-size: .78rem;
+  font-weight: 700;
+  line-height: 1.5;
+  box-shadow: 0 18px 40px rgba(0,0,0,.16);
+  transform: translateX(-50%);
+  animation: personal-toast-in .24s ease;
+}
+.personal-toast > .icon {
+  width: 15px;
+  height: 15px;
+  margin-top: 1px;
+}
+.personal-toast > span {
+  flex-grow: 1;
+}
+.personal-toast > button {
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  color: inherit;
+  background: rgba(217,43,75,.12);
+}
+.personal-toast > button .icon {
+  width: 12px;
+  height: 12px;
+}
+@keyframes personal-toast-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%,10px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%,0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .personal-toast {
+    animation: none;
+  }
+}

@@ -1,0 +1,331 @@
+.schedule-section {
+  padding: 50px 0;
+}
+.eyebrow {
+  margin: 0 0 9px;
+  color: var(--magenta);
+  font-size: .68rem;
+  font-weight: 800;
+  letter-spacing: .17em;
+}
+.section-title {
+  margin: 0;
+  font-size: clamp(2.4rem,5vw,3.3rem);
+  font-weight: 900;
+  letter-spacing: -.05em;
+}
+.schedule-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 26px;
+}
+.schedule-head p {
+  margin: 0;
+}
+.schedule-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid rgba(226,0,116,.2);
+  border-radius: 99px;
+  color: #c80067;
+  font-size: .75rem;
+  font-weight: 800;
+  padding: 10px 18px;
+  white-space: nowrap;
+  background: white;
+  transition: .2s;
+}
+.schedule-btn:hover {
+  border-color: rgba(226,0,116,.5);
+  background: #fff5fa;
+}
+.time-group {
+  display: flex;
+  gap: 24px;
+  margin-bottom: 32px;
+}
+.time-heading {
+  width: 90px;
+  flex: 0 0 auto;
+}
+.time-heading strong {
+  display: block;
+  font-size: 1.55rem;
+  font-weight: 900;
+  letter-spacing: -.04em;
+}
+.time-heading small {
+  display: block;
+  color: #999;
+  font-size: .62rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.upcoming-card {
+  position: relative;
+  width: 100%;
+  min-height: 150px;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid #e7e7e9;
+  border-radius: 17px;
+  text-align: left;
+  background: white;
+  transition: .2s;
+}
+.upcoming-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(0,0,0,.08);
+}
+.room-accent {
+  display: block;
+  height: 4px;
+  width: 100%;
+}
+.type-pill {
+  border-radius: 99px;
+  padding: 5px 8px;
+  background: #f3f3f4;
+  color: #777;
+  font-size: .55rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+}
+.room-label {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  color: #888;
+  font-size: .62rem;
+  font-weight: 700;
+}
+.room-label .icon {
+  width: 13px;
+}
+.upcoming-card h3 {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.35;
+  font-weight: 800;
+  letter-spacing: -.02em;
+}
+.past-section {
+  margin-bottom: 48px;
+}
+.past-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.past-title {
+  margin: 0;
+  font-size: 1.65rem;
+  font-weight: 900;
+  letter-spacing: -.04em;
+}
+.past-count {
+  color: #777;
+  font-size: .76rem;
+  font-weight: 600;
+}
+.past-row {
+  display: grid;
+  grid-template-columns: 130px 1fr auto;
+  gap: 20px;
+  align-items: center;
+  width: 100%;
+  padding: 16px 20px;
+  border: 1px solid #e7e7e9;
+  border-radius: 14px;
+  background: white;
+  text-align: left;
+  opacity: .5
+}
+
+.past-row b, .past-row strong {
+  font-size: .82rem;
+}
+.past-row span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #777;
+  font-size: .72rem;
+}
+.upcoming-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 24px;
+}
+.upcoming-title {
+  margin: 0;
+  font-size: clamp(1.9rem,3.4vw,2.6rem);
+  font-weight: 900;
+  letter-spacing: -.04em;
+}
+.info-strip {
+  padding: 55px 0;
+  color: white;
+  background: var(--magenta);
+}
+.info-strip h2 {
+  font-size: 2rem;
+  font-weight: 900;
+  letter-spacing: -.04em;
+}
+.info-strip p:last-child {
+  color: rgba(255,255,255,.7);
+  margin: 10px 0 0;
+}
+.info-chip {
+  padding: 14px 20px;
+  border-radius: 14px;
+  background: rgba(255,255,255,.13);
+}
+.info-chip small,.info-chip b {
+  display: block;
+}
+.info-chip small {
+  color: rgba(255,255,255,.55);
+  font-size: .55rem;
+  font-weight: 800;
+}
+.info-chip b {
+  margin-top: 4px;
+  font-size: .84rem;
+}
+.whole-schedule {
+  padding-top: 4px;
+}
+.schedule-container {
+  max-width: 1000px;
+}
+.timeline {
+  position: relative;
+  --time-column: 112px;
+}
+.timeline::before {
+  content: "";
+  position: absolute;
+  left: calc(var(--time-column) / 2 - 1px);
+  top: 30px;
+  bottom: 30px;
+  width: 2px;
+  background: #d6d6da;
+}
+.timeline-group {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--time-column) minmax(0, 1fr);
+  gap: 24px;
+  margin-bottom: 32px;
+}
+.timeline-group.is-past {
+  opacity: .9;
+}
+.timeline-time {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: var(--time-column);
+}
+.timeline-time strong {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  width: 94px;
+  height: 60px;
+  padding: 7px 4px;
+  border: 1px solid #ddd;
+  border-radius: 99px;
+  background: var(--paper);
+  font-size: .82rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+.timeline-time strong.now {
+  color: white;
+  border-color: var(--magenta);
+  background: var(--magenta);
+}
+
+.timeline-time strong.now small {
+  color: rgba(255,255,255,.9);
+}
+
+.timeline-time small {
+  display: block;
+  margin: 0;
+  padding: 0;
+  color: #999;
+  font-size: .55rem;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-align: center;
+}
+.timeline-group > .row {
+  min-width: 0;
+}
+.timeline-card {
+  width: 100%;
+  min-height: 105px;
+  display: flex;
+  align-items: stretch;
+  gap: 16px;
+  overflow: hidden;
+  padding: 0 18px 0 0;
+  border: 1px solid #e5e5e7;
+  border-radius: 15px;
+  text-align: left;
+  background: white;
+}
+.timeline-card.current {
+  border-color: rgba(226,0,116,.35);
+  box-shadow: 0 8px 25px rgba(174, 35, 106, 0.3);
+}
+.timeline-card:disabled {
+  cursor: default;
+}
+.timeline-card > span {
+  width: 5px;
+  flex: 0 0 auto;
+}
+.timeline-card > div {
+  align-self: center;
+  flex-grow: 1;
+}
+.timeline-card small,.timeline-card strong {
+  display: block;
+}
+.timeline-card small {
+  color: #888;
+  font-size: .6rem;
+  text-transform: uppercase;
+}
+.timeline-card strong {
+  margin-top: 8px;
+  font-size: .9rem;
+}
+footer {
+  /* The extra bottom padding keeps the fixed clock chip clear of real content. */
+  padding: 28px 0 84px;
+  color: #777;
+  background: #141316;
+  font-size: .7rem;
+}

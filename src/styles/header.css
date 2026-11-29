@@ -1,0 +1,94 @@
+.app-header {
+  z-index: 1050;
+  height: 72px;
+  background: rgba(255,255,255,.94);
+  border-bottom: 1px solid rgba(0,0,0,.07);
+  backdrop-filter: blur(18px);
+}
+.header-inner {
+  height: 72px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: .9rem;
+  min-width: 0;
+}
+.brand-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.brand-t {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  color: white;
+  background: var(--magenta);
+  font-size: 1.25rem;
+  font-weight: 900;
+}
+.brand-divider {
+  height: 20px;
+  width: 1px;
+  background: #d2d2d4;
+}
+.header-nav {
+  display: flex;
+  gap: 28px;
+  align-items: center;
+}
+.nav-link-btn, .organizer-btn {
+  border: 0;
+  background: transparent;
+  color: #77777c;
+  font-size: .86rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.nav-link-btn:hover, .nav-link-btn.active {
+  color: var(--magenta);
+}
+.organizer-btn {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  font-size: .75rem;
+  color: #999;
+  white-space: nowrap;
+}
+@media (max-width: 575.98px) {
+  .header-inner,
+  .app-header {
+    height: 62px;
+  }
+  .header-nav {
+    gap: 14px;
+  }
+  .nav-link-btn {
+    font-size: .78rem;
+    white-space: nowrap;
+  }
+  .brand-divider,
+  .brand-name {
+    display: none;
+  }
+  .organizer-label {
+    display: none;
+  }
+  /* The account chip keeps only its icons, so the nav still fits one row. */
+  .account-label {
+    display: none;
+  }
+  .header-account-btn,
+  .header-account-chip {
+    gap: 5px;
+    padding: 6px 10px;
+  }
+}

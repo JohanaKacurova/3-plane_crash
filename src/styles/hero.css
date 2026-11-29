@@ -1,0 +1,217 @@
+.hero {
+  position: relative;
+  overflow: hidden;
+  color: white;
+  background: #141316;
+}
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: .22;
+  background-image: linear-gradient(rgba(255,255,255,.1) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.1) 1px,transparent 1px);
+  background-size: 64px 64px;
+  mask-image: linear-gradient(to right,transparent,black);
+}
+.hero-glow {
+  position: absolute;
+  width: 500px;
+  height: 500px;
+  right: -150px;
+  top: -220px;
+  border-radius: 50%;
+  background: rgba(226,0,116,.35);
+  filter: blur(100px);
+}
+.event-kicker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  align-items: center;
+  font-size: .68rem;
+  letter-spacing: .16em;
+  font-weight: 800;
+  color: #88868a;
+}
+.event-kicker i {
+  width: 4px;
+  height: 4px;
+  background: var(--magenta);
+  border-radius: 50%;
+}
+.magenta {
+  color: var(--magenta);
+}
+.hero-title {
+  margin: 0;
+  font-size: clamp(3.5rem,7.5vw,6.6rem);
+  font-weight: 900;
+  letter-spacing: -.075em;
+  line-height: .82;
+}
+.hero-title span {
+  color: var(--magenta);
+}
+.hero-copy {
+  max-width: 440px;
+  color: #a3a1a5;
+  line-height: 1.75;
+}
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 28px;
+}
+.hero-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 0;
+  border-radius: 99px;
+  padding: 13px 22px;
+  color: white;
+  background: var(--magenta);
+  font-size: .78rem;
+  font-weight: 800;
+  text-decoration: none;
+  transition: .2s;
+}
+.hero-cta:hover {
+  color: white;
+  background: #c80067;
+}
+.hero-cta-secondary {
+  color: white;
+  border-color: rgba(255,255,255,.28);
+  background: rgba(255,255,255,.07);
+}
+.hero-cta-secondary:hover {
+  color: white;
+  border-color: rgba(255,255,255,.5);
+  background: rgba(255,255,255,.14);
+}
+.live-panel {
+  padding: 20px;
+  border: 1px solid rgba(255,255,255,.13);
+  border-radius: 28px;
+  background: rgba(255,255,255,.07);
+  backdrop-filter: blur(15px);
+}
+.live-label {
+  font-size: .68rem;
+  font-weight: 800;
+  letter-spacing: .15em;
+  color: #aaa8ac;
+}
+.live-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 7px;
+  border-radius: 50%;
+  background: #ff168b;
+  box-shadow: 0 0 0 5px rgba(255,22,139,.12);
+}
+.live-dot.idle {
+  background: #6f6d72;
+  box-shadow: none;
+}
+.live-note {
+  margin: 0;
+  color: #cfcdd0;
+  font-size: .86rem;
+  line-height: 1.65;
+}
+.countdown {
+  display: grid;
+  grid-template-columns: repeat(4,1fr);
+  gap: 10px;
+}
+.countdown-unit {
+  display: grid;
+  gap: 4px;
+  padding: 16px 10px;
+  border-radius: 17px;
+  text-align: center;
+  background: rgba(255,255,255,.1);
+}
+.countdown-unit b {
+  font-size: clamp(1.6rem,4vw,2.2rem);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -.04em;
+  font-variant-numeric: tabular-nums;
+}
+.countdown-unit small {
+  font-size: .6rem;
+  font-weight: 800;
+  letter-spacing: .15em;
+  color: #aaa8ac;
+}
+.live-clock {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 99px;
+  padding: 6px 12px;
+  background: rgba(255,255,255,.1);
+  color: #bbb9bc;
+  font-size: .72rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.live-clock .icon {
+  width: .85rem;
+  height: .85rem;
+}
+.live-card {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+  border: 0;
+  border-radius: 17px;
+  padding: 22px;
+  color: var(--ink);
+  text-align: left;
+  background: white;
+  transition: .2s;
+}
+.live-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 30px rgba(0,0,0,.25);
+}
+.event-meta {
+  font-size: .72rem;
+  font-weight: 800;
+}
+.event-meta span {
+  color: #ddd;
+  margin: 0 5px;
+}
+.event-meta b {
+  color: #888;
+}
+.live-card h2 {
+  margin: 8px 0 4px;
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: -.025em;
+}
+.live-card p {
+  margin: 0;
+  color: #777;
+  font-size: .84rem;
+  line-height: 1.55;
+}
+.round-arrow {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: #f1f1f2;
+}

@@ -1,0 +1,170 @@
+﻿@media (max-width: 767px) {
+  .header-nav {
+    gap: 12px;
+  }
+  .hero .container-xl {
+    padding-bottom: 55px!important;
+  }
+  .event-kicker {
+    margin-bottom: 35px!important;
+  }
+  .live-panel {
+    padding: 12px;
+  }
+  .live-card {
+    padding: 17px;
+  }
+  .live-card h2 {
+    font-size: 1.05rem;
+  }
+  .live-card p {
+    display: none;
+  }
+  .round-arrow {
+    width: 34px;
+    height: 34px;
+  }
+  .time-group {
+    display: block;
+  }
+  /* The programme header stacks here, so the toggle gets its own full-width row. */
+  .schedule-btn {
+    flex: 1 1 100%;
+  }
+  .schedule-controls {
+    width: 100%;
+  }
+  .view-toggle {
+    flex: 1 1 100%;
+  }
+  .view-toggle-btn {
+    flex: 1 1 0;
+    justify-content: center;
+  }
+  /* The action belongs under the card content instead of beside it. */
+  .timeline-card {
+    flex-wrap: wrap;
+    padding-right: 16px;
+  }
+  .timeline-card > .timeline-card-foot {
+    width: 100%;
+    padding: 0 0 18px;
+  }
+  .timeline-card-body {
+    padding: 16px 0 12px;
+  }
+  .modal-actions .session-action,
+  .modal-actions > .material-btn {
+    flex: 1 1 100%;
+  }
+  .header-account-btn,
+  .header-account-chip {
+    padding: 7px 11px;
+  }
+  .time-heading {
+    width: auto;
+    margin-bottom: 12px;
+  }
+  .time-heading small {
+    display: inline;
+    margin-left: 8px;
+  }
+  .time-heading strong {
+    display: inline;
+  }
+  .past-row {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .past-section {
+    padding: 18px;
+  }
+  .timeline::before {
+    display: none;
+  }
+  .timeline-group {
+    display: block;
+  }
+  .timeline-time {
+    width: auto;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .timeline-time small {
+    margin: 0;
+  }
+  .modal-hero h2 {
+    font-size: 1.7rem;
+  }
+  .materials-hero {
+    padding-bottom: 42px;
+  }
+  .materials-stats {
+    gap: 10px;
+  }
+  .materials-stats > div {
+    flex: 1;
+    padding: 12px 16px;
+  }
+  .material-lecture {
+    padding: 18px;
+  }
+  .material-lecture-head h2 {
+    font-size: 1.2rem;
+  }
+  .preview-modal {
+    max-height: calc(100vh - 24px);
+  }
+  .preview-head,
+  .preview-foot {
+    padding: 16px 18px;
+  }
+  .preview-foot {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .preview-foot-actions {
+    justify-content: stretch;
+  }
+  .preview-foot-actions .material-btn {
+    flex: 1;
+  }
+  .preview-frame,
+  .preview-image {
+    height: min(58vh,520px);
+  }
+  .preview-media {
+    max-height: min(58vh,520px);
+  }
+  .venue-clock {
+    right: 10px;
+    bottom: 10px;
+    gap: 7px;
+    padding: 7px 11px 7px 7px;
+    border-radius: 14px;
+  }
+  .venue-clock-icon {
+    width: 26px;
+    height: 26px;
+  }
+  .venue-clock-row b {
+    font-size: .74rem;
+  }
+  .venue-clock-row small {
+    font-size: .54rem;
+  }
+  /* Keep the chip small enough not to sit on real content. */
+  .venue-clock-city {
+    display: none;
+  }
+  .install-prompt ~ .venue-clock {
+    bottom: 96px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
